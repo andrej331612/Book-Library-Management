@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Book Form</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 35px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            position: relative;
+        }
+        h1::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+            font-size: 1.05rem;
+        }
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e1e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            background: #f9faff;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.15);
+            background: white;
+            transform: translateY(-2px);
+        }
+        select {
+            background-image: linear-gradient(45deg, transparent 50%, #3498db 50%),
+            linear-gradient(135deg, #3498db 50%, transparent 50%);
+            background-position: calc(100% - 18px) 13px, calc(100% - 10px) 13px;
+            background-size: 8px 8px, 8px 8px;
+            background-repeat: no-repeat;
+            cursor: pointer;
+            appearance: none;
+            padding-right: 45px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 16px 35px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+            background: linear-gradient(135deg, #2980b9, #3498db);
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 12px 25px;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .back-link:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .edit-mode h1 { color: #e74c3c; }
+        .edit-mode h1::after { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+        @media (max-width: 600px) {
+            .form-container { padding: 25px 20px; margin: 10px; }
+            h1 { font-size: 1.8rem; }
+            input, select, .btn { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <h1 th:text="${book != null} ? '✏️ Edit Book' : '➕ Add New Book'"
+        th:class="${book != null} ? 'edit-mode' : ''"></h1>
+
+    <form th:action="${book != null} ? @{/books/edit/{id}(id=${book.id})} : @{/books/add}" method="post">
+        <div class="form-group">
+            <label for="title">📖 Book Title</label>
+            <input type="text" id="title" name="title" th:value="${book?.title}" required/>
+        </div>
+
+        <div class="form-group">
+            <label for="genre">🏷️ Genre</label>
+            <input type="text" id="genre" name="genre" th:value="${book?.genre}" required/>
+        </div>
+
+        <div class="form-group">
+            <label for="averageRating">⭐ Average Rating (0-5)</label>
+            <input type="number" id="averageRating" name="averageRating"
+                   step="0.1" min="0" max="5" th:value="${book?.averageRating}" required/>
+        </div>
+
+        <div class="form-group">
+            <label for="authorId">👤 Author</label>
+            <select id="authorId" name="authorId" required>
+                <option value="">Select an author...</option>
+                <option th:each="author : ${authors}"
+                        th:value="${author.id}"
+                        th:text="${author.name} + ' ' + ${author.surname}"
+                        th:selected="${book != null and book.author != null} ? (${author.id} == ${book.author.id}) : false">
+                </option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn">💾 Save Book</button>
+    </form>
+
+    <a th:href="@{/books}" class="back-link">⬅️ Back to Books List</a>
+</div>
+</body>
+</html>
